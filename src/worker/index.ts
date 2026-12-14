@@ -1,6 +1,8 @@
 import { Hono, type Context } from "hono";
 const app = new Hono<{ Bindings: Env }>();
 
+const now = (d = new Date()) =>
+  d.toLocaleString('sv-SE').replace('T', ' ');
 function getClientIp(c: Context<{ Bindings: Env }>): string {
     const forwarded = c.req.header("x-forwarded-for");
     const host = c.req.header("host") ?? "";
@@ -14,13 +16,10 @@ function getClientIp(c: Context<{ Bindings: Env }>): string {
 }
 
 const log={
-    info: (msg: string) => console.log(`[INFO] ${new Date().toLocaleString()} ${msg}`),
-    error: (msg: string) => console.log(`[ERROR] ${new Date().toLocaleString()} ${msg}`),
-    debug: (msg: string) => console.log(`[DEBUG] ${new Date().toLocaleString()} ${msg}`),
-    warn: (msg: string) => console.log(`[WARN] ${new Date().toLocaleString()} ${msg}`),
- 
-
-
+    info: (msg: string) => console.log(`[INFO] ${now()} ${msg}`),
+    debug: (msg: string) => console.log(`[DEBUG] ${now()} ${msg}`),
+    error: (msg: string) => console.error(`[ERROR] ${now()} ${msg}`),
+    warn: (msg: string) => console.warn(`[WARN] ${now()} ${msg}`),
 }
 
 app.get("/api/", (c) => {
@@ -37,6 +36,7 @@ app.get("/api/collect/", async (c) => {
         try {
         const ip = getClientIp(c);
             await c.env.kv1.put("ip", ip);
+            await c.env.kv1.put("ip-update-time", new Date().getTime()+'' ) ;
             log.debug(`ip: ${ip} `)
              return c.json({ status: "ok", ip });
         }   catch (error: any) {
@@ -54,7 +54,10 @@ app.get("/api/getIp/", async (c) => {
     log.debug("/api/getIp/")
     try{
         const ip = await c.env.kv1.get("ip");
-        return c.json({status: "ok" ,ip });
+        const updateTime= Number.parseInt(  await c.env.kv1.get ("ip-update-time", { type: "json" })??'',10  ) ||0 ;
+        log.debug(`ip: ${ip} , updateTime: ${updateTime}`)
+
+        return c.json({status: "ok" ,ip , updateTime});
     }catch (error: any) {
         log.error(error.message)
         return c.json({ status: "error" });

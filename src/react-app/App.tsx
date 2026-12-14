@@ -8,31 +8,36 @@ import { useState } from "react";
 import "./App.css";
 
 function App() {
-	const [count, setCount] = useState(0);
+	// const [count, setCount] = useState(0);
 	const [name, setName] = useState("unknown");
 	const [ip, setIp] = useState("unknown");
+	const [updateTime, setUpdateTime] = useState(0);
 
-	function updateIp() {
+	const updateIp= ()=> {
 		fetch("/api/getIp/")
-			.then((res) => res.json() as Promise<{ ip: string }>)
-			.then((data) => setIp(data.ip));
+			.then((res) => res.json() as Promise<{ ip: string, updateTime: number  }>)
+			.then((data) => {
+				setIp(data.ip)
+				setUpdateTime(data.updateTime)
+			});
 	}
+
+	const fmt=(d : number) =>
+   new Date(d).toLocaleString('sv-SE').replace('T', ' ');
 
 	return (
 		<>
 			<div>
 		   		 Hello from Cloudflare Workers!
 			</div>
-			<h1>Vite + React + Hono + Cloudflare</h1>
-
 
 			<div className="card">
 				<button
 					onClick={() => {
 						fetch("/api/collect/")
-							.then((res) => res.json() as Promise<{ status: string }> )
+							.then((res) => res.json() as Promise<{ status: string}> )
 							.then((data) => {
-								console.log( " /api/collect/" +data.status);
+								console.log( " /api/collect/	:" +data.status);
 								if (data.status === "ok") {
 								    updateIp()
 								}
@@ -44,20 +49,11 @@ function App() {
 				Collect IP
 				</button>
 				<p>
-					current IP is {ip}	 
+					current IP is {ip}	, updated at { fmt( updateTime)}
 				</p>
 			</div>
-			<div className="card">
-				<button
-					onClick={() => setCount((count) => count + 1)}
-					aria-label="increment"
-				>
-					count is {count}
-				</button>
-				<p>
-					Edit <code>src/App.tsx</code> and save to test HMR
-				</p>
-			</div>
+	
+	
 			<div className="card">
 				<button
 					onClick={() => {
