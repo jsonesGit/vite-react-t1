@@ -1,6 +1,6 @@
 // src/App.tsx
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 // import reactLogo from "./assets/react.svg";
 // import viteLogo from "/vite.svg";
 // import cloudflareLogo from "./assets/Cloudflare_Logo.svg";
@@ -13,20 +13,25 @@ function App() {
 	const [ip, setIp] = useState("unknown");
 	const [updateTime, setUpdateTime] = useState(0);
 
-	const updateIp= ()=> {
-		fetch("/api/getIp/")
-			.then((res) => res.json() as Promise<{ ip: string, updateTime: number  }>)
-			.then((data) => {
-				setIp(data.ip)
-				setUpdateTime(data.updateTime)
-			});
-	}
+	const updateIp = useCallback(async () => {
+		try {
+			const res = await fetch("/api/getIp");
+			if (!res.ok) throw new Error(`getIp failed: ${res.status}`);
+			const data = (await res.json()) as { ip: string; updateTime: number };
+			setIp(data.ip);
+			setUpdateTime(data.updateTime);
+		} catch (error) {
+			console.error(error);
+		}
+	}, []);
 
 	const fmt=(d : number) =>
    d?new Date(d).toLocaleString('sv-SE').replace('T', ' '):'';
 
 	// 初始化获取IP
-	updateIp()
+	useEffect(() => {
+		updateIp();
+	}, [updateIp]);
 
 	return (
 		<>
@@ -37,10 +42,10 @@ function App() {
 			<div className="card">
 				<button
 					onClick={() => {
-						fetch("/api/collect/")
+						fetch("/api/collect")
 							.then((res) => res.json() as Promise<{ status: string}> )
 							.then((data) => {
-								console.log( " /api/collect/	:" +data.status);
+								console.log( " /api/collect	:" +data.status);
 								if (data.status === "ok") {
 								    updateIp()
 								}
@@ -60,7 +65,7 @@ function App() {
 			<div className="card">
 				<button
 					onClick={() => {
-						fetch("/api/")
+						fetch("/api/test" )
 							.then((res) => res.json() as Promise<{ name: string }>)
 							.then((data) => setName(data.name));
 					}}

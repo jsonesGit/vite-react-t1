@@ -23,25 +23,25 @@ const log={
     warn: (msg: string) => console.warn(`[WARN] ${now()} ${msg}`),
 }
 
-app.get("/api/", (c) => {
+app.get("/api/test", (c) => {
       log.debug("/api/")
-
-    return c.json({ name: "Cloudflare " + new Date().getTime() })
+      const name = "Test "+ new Date().getTime() ;
+    return c.json({  name })
 });
 
 /**
  * Collect IP
  *  收集访问者的IP 保存在  cloudflare KV  kv1 key=ip
  */
-app.get("/api/collect/", async (c) => {
+app.get("/api/collect", async (c) => {
         try {
         const ip = getClientIp(c);
             await c.env.kv1.put("ip", ip);
             await c.env.kv1.put("ip-update-time", new Date().getTime()+'' ) ;
             log.debug(`ip: ${ip} `)
              return c.json({ status: "ok", ip });
-        }   catch (error: any) {
-            log.error(error.message)
+         }   catch (error) {
+             log.error(error instanceof Error ? error.message : String(error))
             return c.json({ status: "error" });
         }
 });
@@ -51,16 +51,16 @@ app.get("/api/collect/", async (c) => {
  * 从 cloudflare KV  kv1 key=ip
  * 
  * */
-app.get("/api/getIp/", async (c) => {
-    log.debug("/api/getIp/")
+app.get("/api/getIp", async (c) => {
+    log.debug("/api/getIp")
     try{
         const ip = await c.env.kv1.get("ip");
         const updateTime= Number.parseInt(  await c.env.kv1.get ("ip-update-time", { type: "json" })??'',10  ) ||0 ;
         log.debug(`ip: ${ip} , updateTime: ${updateTime}`)
 
         return c.json({status: "ok" ,ip , updateTime});
-    }catch (error: any) {
-        log.error(error.message)
+    }catch (error) {
+        log.error(error instanceof Error ? error.message : String(error))
         return c.json({ status: "error" });
     }
 })
