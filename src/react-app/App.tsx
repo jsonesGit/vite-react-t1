@@ -25,6 +25,9 @@ function App() {
 	const fmt=(d : number) =>
    new Date(d).toLocaleString('sv-SE').replace('T', ' ');
 
+	// 初始化获取IP
+	updateIp()
+
 	return (
 		<>
 			<div>
