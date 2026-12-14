@@ -8,6 +8,12 @@
 		"enabled": true
 	},
 	"upload_source_maps": true,
+	"kv_namespaces": [
+		{
+			"binding": "kv1",
+			"id": "5c3dc61ba64440b9a1b0330f93bd40fa"
+		}
+	],
 	"assets": {
 		"directory": "./dist/client",
 		"not_found_handling": "single-page-application"

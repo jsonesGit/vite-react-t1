@@ -10,6 +10,13 @@ import "./App.css";
 function App() {
 	const [count, setCount] = useState(0);
 	const [name, setName] = useState("unknown");
+	const [ip, setIp] = useState("unknown");
+
+	function updateIp() {
+		fetch("/api/getIp/")
+			.then((res) => res.json() as Promise<{ ip: string }>)
+			.then((data) => setIp(data.ip));
+	}
 
 	return (
 		<>
@@ -17,6 +24,29 @@ function App() {
 		   		 Hello from Cloudflare Workers!
 			</div>
 			<h1>Vite + React + Hono + Cloudflare</h1>
+
+
+			<div className="card">
+				<button
+					onClick={() => {
+						fetch("/api/collect/")
+							.then((res) => res.json() as Promise<{ status: string }> )
+							.then((data) => {
+								console.log( " /api/collect/" +data.status);
+								if (data.status === "ok") {
+								    updateIp()
+								}
+							});
+					 
+					}  }
+					aria-label="increment"
+				>
+				Collect IP
+				</button>
+				<p>
+					current IP is {ip}	 
+				</p>
+			</div>
 			<div className="card">
 				<button
 					onClick={() => setCount((count) => count + 1)}
