@@ -17,7 +17,8 @@ function getClientIp(c: Context<{ Bindings: Env }>): string {
 
 const log={
     info: (msg: string) => console.log(`[INFO] ${now()} ${msg}`),
-    debug: (msg: string) => console.log(`[DEBUG] ${now()} ${msg}`),
+    // debug: (msg: string) => console.log(`[DEBUG] ${now()} ${msg}`),
+    debug: (msg: string) => msg,
     error: (msg: string) => console.error(`[ERROR] ${now()} ${msg}`),
     warn: (msg: string) => console.warn(`[WARN] ${now()} ${msg}`),
 }
